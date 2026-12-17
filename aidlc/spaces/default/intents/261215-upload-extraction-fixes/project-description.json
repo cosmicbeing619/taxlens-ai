@@ -1,0 +1,1 @@
+"Fix TaxLens upload and extraction defects: Qwen model replies truncated or empty (HTTP 422 on upload), bundled sample PDFs missing so Load Sample fails, deterministic pre-parser read standard deductions from the wrong page and column (e.g. head-of-household 665, married-separate 3300), and the upload dropzone has two jsx-a11y lint errors that break make check-web."

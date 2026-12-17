@@ -1,0 +1,30 @@
+{
+  "stage": "code-generation",
+  "unit": "u2-tax-rag-api",
+  "version": 1,
+  "writes": [
+    { "path": "u2_api/__init__.py" },
+    { "path": "u2_api/config.py" },
+    { "path": "u2_api/errors.py" },
+    { "path": "u2_api/models.py" },
+    { "path": "u2_api/engine.py" },
+    { "path": "u2_api/store.py" },
+    { "path": "u2_api/retrieval.py" },
+    { "path": "u2_api/copilot.py" },
+    { "path": "u2_api/model_client.py" },
+    { "path": "u2_api/main.py" },
+    { "path": "tests_u2/__init__.py" },
+    { "path": "tests_u2/conftest.py" },
+    { "path": "tests_u2/helpers.py" },
+    { "path": "tests_u2/test_models.py" },
+    { "path": "tests_u2/test_store.py" },
+    { "path": "tests_u2/test_engine.py" },
+    { "path": "tests_u2/test_retrieval.py" },
+    { "path": "tests_u2/test_copilot.py" },
+    { "path": "tests_u2/test_api.py" },
+    { "path": "tests_u2/test_integration.py" },
+    { "path": "pyproject.toml" },
+    { "path": "requirements.txt" },
+    { "path": "Makefile" }
+  ]
+}

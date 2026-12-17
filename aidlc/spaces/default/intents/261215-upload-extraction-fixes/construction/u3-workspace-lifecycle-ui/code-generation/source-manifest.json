@@ -1,0 +1,21 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-workspace-lifecycle-ui",
+  "version": 1,
+  "writes": [
+    { "path": "web/src/hooks/use-tab-session.ts" },
+    { "path": "web/src/test/tab-session.test.tsx" },
+    { "path": "web/src/lib/api.ts" },
+    { "path": "web/src/lib/api-types.ts" },
+    { "path": "web/src/lib/api.test.ts" },
+    { "path": "web/src/components/workspace-shell.tsx" },
+    { "path": "web/src/components/navbar.tsx" },
+    { "path": "web/src/components/slab-table.tsx" },
+    { "path": "web/src/components/upload-dropzone.tsx" },
+    { "path": "web/src/components/load-sample-button.tsx" },
+    { "path": "web/src/test/setup.ts" },
+    { "path": "web/src/test/shell.test.tsx" },
+    { "path": "web/src/test/integration.test.tsx" },
+    { "path": "web/src/test/a11y.test.tsx" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "stage": "domain-design",
+  "upstream_ids": ["US1.1", "US2.1", "US3.1", "US4.1", "US5.1", "US6.1", "US7.1"],
+  "coverage": [
+    { "id": "US1.1", "status": "OK", "target": "PdfPreParser" },
+    { "id": "US2.1", "status": "OK", "target": "SlabExtractor, TaxYear, TaxBracket, StandardDeduction" },
+    { "id": "US3.1", "status": "OK", "target": "TaxEngine" },
+    { "id": "US4.1", "status": "OK", "target": "SimulatorPanel" },
+    { "id": "US5.1", "status": "OK", "target": "CopilotService, RagIndexer, DocumentChunk, EmbeddingRecord, ConversationTurn, Citation" },
+    { "id": "US6.1", "status": "OK", "target": "WorkspaceShell, SlabTable, CopilotDock" },
+    { "id": "US7.1", "status": "OK", "target": "LocalModelClient, StorageRepository" }
+  ]
+}

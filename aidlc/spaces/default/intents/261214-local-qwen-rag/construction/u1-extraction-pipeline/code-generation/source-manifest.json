@@ -1,0 +1,25 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-extraction-pipeline",
+  "version": 1,
+  "writes": [
+    { "path": "u1_extraction/__init__.py" },
+    { "path": "u1_extraction/models.py" },
+    { "path": "u1_extraction/errors.py" },
+    { "path": "u1_extraction/ports.py" },
+    { "path": "u1_extraction/parser.py" },
+    { "path": "u1_extraction/extractor.py" },
+    { "path": "u1_extraction/assets/README.md" },
+    { "path": "pyproject.toml" },
+    { "path": "requirements.txt" },
+    { "path": "Makefile" },
+    { "path": "tests/__init__.py" },
+    { "path": "tests/conftest.py" },
+    { "path": "tests/helpers.py" },
+    { "path": "tests/test_models.py" },
+    { "path": "tests/test_ports.py" },
+    { "path": "tests/test_parser.py" },
+    { "path": "tests/test_extractor.py" },
+    { "path": "tests/test_integration.py" }
+  ]
+}

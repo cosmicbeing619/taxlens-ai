@@ -1,0 +1,20 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u1-extraction-pipeline",
+  "upstream_ids": ["NFR1.1", "NFR1.2", "NFR2.1", "NFR3.1", "NFR5.1", "NFR5.2", "NFR5.3", "NFR5.4", "NFR5.5", "NFR5.6", "NFR6.1", "NFR7.1", "NFR7.2"],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "make check stage 6 latency benchmark" },
+    { "id": "NFR1.2", "status": "N/A", "target": "no infrastructure - one bounded in-process model call" },
+    { "id": "NFR2.1", "status": "OK", "target": "make check stage 4-5 golden eval" },
+    { "id": "NFR3.1", "status": "OK", "target": "make check stage 4 coverage gate (80% line + branch)" },
+    { "id": "NFR5.1", "status": "N/A", "target": "no infrastructure - library with no network capability" },
+    { "id": "NFR5.2", "status": "N/A", "target": "no infrastructure - local logs only" },
+    { "id": "NFR5.3", "status": "N/A", "target": "no infrastructure - parsing bounds live in code" },
+    { "id": "NFR5.4", "status": "N/A", "target": "no infrastructure - validation in code" },
+    { "id": "NFR5.5", "status": "N/A", "target": "no infrastructure - prompt construction in code" },
+    { "id": "NFR5.6", "status": "N/A", "target": "no infrastructure - logging in code" },
+    { "id": "NFR6.1", "status": "N/A", "target": "no infrastructure - structured local logs only" },
+    { "id": "NFR7.1", "status": "OK", "target": "make check stage 1-2 lint and format" },
+    { "id": "NFR7.2", "status": "OK", "target": "make check stage 3 type check" }
+  ]
+}

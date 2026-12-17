@@ -1,0 +1,11 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-extraction-fixes",
+  "version": 1,
+  "writes": [
+    { "path": "u1_extraction/parser.py" },
+    { "path": "u1_extraction/extractor.py" },
+    { "path": "tests/test_parser.py" },
+    { "path": "tests/test_extractor.py" }
+  ]
+}

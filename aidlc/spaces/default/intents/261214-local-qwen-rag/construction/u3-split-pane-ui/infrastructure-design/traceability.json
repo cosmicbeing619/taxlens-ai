@@ -1,0 +1,19 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u3-split-pane-ui",
+  "upstream_ids": ["NFR1.1","NFR1.2","NFR1.3","NFR1.4","NFR1.5","NFR5.1","NFR5.2","NFR5.3","NFR5.4","NFR5.5","NFR5.6","NFR5.7"],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "npm run build in make check stage 6" },
+    { "id": "NFR1.2", "status": "N/A", "target": "code-level debounce and memoization; no infrastructure" },
+    { "id": "NFR1.3", "status": "N/A", "target": "code-level rendering; no infrastructure" },
+    { "id": "NFR1.4", "status": "OK", "target": "package.json dependency check in make check" },
+    { "id": "NFR1.5", "status": "N/A", "target": "code-level queue; no infrastructure" },
+    { "id": "NFR5.1", "status": "OK", "target": "NEXT_PUBLIC_API_BASE origin in infrastructure-specification.md" },
+    { "id": "NFR5.2", "status": "OK", "target": "dependency check (no telemetry SDKs)" },
+    { "id": "NFR5.3", "status": "N/A", "target": "code-level rendering rules" },
+    { "id": "NFR5.4", "status": "N/A", "target": "no secrets infrastructure exists" },
+    { "id": "NFR5.5", "status": "N/A", "target": "code-level upload validation" },
+    { "id": "NFR5.6", "status": "OK", "target": "Next.js headers configuration (CSP)" },
+    { "id": "NFR5.7", "status": "N/A", "target": "code-level error display" }
+  ]
+}

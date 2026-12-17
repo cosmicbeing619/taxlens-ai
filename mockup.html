@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>TaxLens AI</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F8FAFC;--card:#FFFFFF;--border:#E2E8F0;--ink:#0F172A;--muted:#64748B;--blue:#2563EB;--emerald:#059669}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-system,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+  .num{font-variant-numeric:tabular-nums lining-nums}
+  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+  button{font:inherit;cursor:pointer;background:none;border:none;color:inherit}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+  ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:8px;border:3px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
+  .chat-scroll::-webkit-scrollbar-thumb{border-color:#fff}
+
+  /* ---------- Navbar ---------- */
+  .navbar{height:56px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 16px;position:relative;z-index:30}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;flex-shrink:0}
+  .logo{width:32px;height:32px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;flex-shrink:0}
+  .logo svg{width:18px;height:18px}
+  .brand-name{font-weight:800;font-size:16px;letter-spacing:-.02em;white-space:nowrap}
+  .brand-name span{color:var(--blue)}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid var(--border);background:#F8FAFC;color:#475569;white-space:nowrap}
+  .seg{display:flex;background:#F1F5F9;border:1px solid var(--border);border-radius:9px;padding:3px;gap:2px}
+  .seg button{padding:5px 12px;border-radius:6px;font-size:12.5px;font-weight:600;color:#64748B;white-space:nowrap;min-height:30px;transition:all .15s}
+  .seg button:hover{color:var(--ink)}
+  .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12),0 0 0 1px rgba(15,23,42,.04)}
+  .seg button[aria-pressed="true"].blue{color:var(--blue)}
+  .nav-label{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94A3B8;margin-right:-6px;white-space:nowrap}
+  .btn{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--ink);white-space:nowrap;min-height:36px;transition:all .15s}
+  .btn:hover{border-color:#CBD5E1;background:#F8FAFC}
+  .btn svg{width:15px;height:15px}
+  .btn-primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 1px 2px rgba(37,99,235,.3)}
+  .btn-primary:hover{background:#1D4ED8;border-color:#1D4ED8}
+
+  /* ---------- Split layout ---------- */
+  .split{display:flex;height:calc(100dvh - 56px)}
+  .left{width:60%;overflow-y:auto;padding:20px 22px 40px}
+  .right{width:40%;background:#fff;border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+  .kpi{padding:16px 18px}
+  .kpi-label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94A3B8}
+  .kpi-label svg{width:13px;height:13px}
+  .kpi-value{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:6px}
+  .kpi-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .kpi-sub b{color:#334155;font-weight:600}
+  .delta-chip[hidden]{display:none!important}
+  .delta-chip{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--emerald);background:#ECFDF5;border:1px solid #A7F3D0;padding:1px 7px;border-radius:999px;vertical-align:2px;margin-left:6px}
+
+  /* ---------- Simulator ---------- */
+  .sim{padding:18px 20px 16px;margin-bottom:14px}
+  .sim-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .card-title{font-size:14.5px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+  .card-title svg{width:16px;height:16px;color:var(--blue)}
+  .card-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .income-big{font-size:30px;font-weight:800;letter-spacing:-.03em;text-align:right;line-height:1}
+  .income-cap{font-size:11px;font-weight:600;color:#94A3B8;text-align:right;margin-top:4px;letter-spacing:.04em;text-transform:uppercase}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;cursor:pointer;margin:6px 0 0}
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,var(--blue) var(--fill,24%),#E2E8F0 var(--fill,24%))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--blue);box-shadow:0 2px 6px rgba(15,23,42,.22);margin-top:-8px;transition:transform .12s}
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+  input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:#E2E8F0}
+  input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--blue)}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--blue);box-shadow:0 2px 6px rgba(15,23,42,.22)}
+  .scale{display:flex;justify-content:space-between;font-size:11px;color:#94A3B8;font-weight:500;margin-top:-2px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .chip{font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:#fff;color:#475569;min-height:34px;transition:all .15s}
+  .chip:hover{border-color:#93C5FD;color:var(--blue)}
+  .chip[aria-pressed="true"]{background:#EFF6FF;border-color:var(--blue);color:var(--blue)}
+  .recon{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;padding:12px 14px;background:#F8FAFC;border:1px solid var(--border);border-radius:9px;font-size:13px;color:#475569}
+  .recon b{color:var(--ink);font-weight:700}
+  .recon .op{color:#94A3B8;font-weight:600}
+
+  /* stacked bar */
+  .bar-wrap{margin-top:18px}
+  .bar-label{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#94A3B8;margin-bottom:7px}
+  .stack{display:flex;height:34px;border-radius:8px;overflow:hidden;background:#F1F5F9;border:1px solid var(--border)}
+  .stack>div{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;min-width:0;overflow:hidden;white-space:nowrap;transition:width .35s cubic-bezier(.4,0,.2,1)}
+  .stack .seg-ded{background:repeating-linear-gradient(45deg,#E2E8F0,#E2E8F0 6px,#EDF2F7 6px,#EDF2F7 12px);color:#64748B}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12px;color:#475569}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+  /* ---------- Table ---------- */
+  .table-card{overflow:hidden}
+  .table-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px 12px;flex-wrap:wrap}
+  .verified-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--emerald);background:#ECFDF5;border:1px solid #A7F3D0;padding:3px 9px;border-radius:999px}
+  .verified-badge svg{width:12px;height:12px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+  thead th{text-align:left;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#94A3B8;padding:8px 10px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:#F8FAFC;line-height:1.35}
+  thead th.r,tbody td.r{text-align:right}
+  tbody td{padding:11px 10px;border-bottom:1px solid #F1F5F9;vertical-align:middle;overflow-wrap:break-word}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr{transition:background .3s}
+  tbody tr:hover{background:#F8FAFC}
+  tbody tr.is-marginal{background:#EFF6FF}
+  tbody tr.flash{background:#DBEAFE!important;box-shadow:inset 3px 0 0 var(--blue)}
+  .rate-dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;vertical-align:0}
+  .rate{font-weight:800;font-size:14px}
+  .here{display:inline-block;white-space:nowrap;font-size:9px;font-weight:800;letter-spacing:.04em;color:#fff;background:var(--blue);padding:2px 7px;border-radius:999px;margin-left:8px;vertical-align:2px}
+  .bracket{color:#334155;font-weight:500}
+  .bracket .arrow{color:#94A3B8;margin:0 3px}
+  .bracket .old{color:#94A3B8;text-decoration:line-through;text-decoration-color:#CBD5E1}
+  .muted-cell{color:#94A3B8}
+  .delta{font-weight:700;color:var(--emerald)}
+  .delta.dim{color:#059669;font-weight:700}
+  .prov{font-size:12px;color:#475569}
+  .prov .v{color:var(--emerald);font-weight:700;display:inline-flex;align-items:center;gap:3px}
+  .prov .v svg{width:12px;height:12px}
+  tfoot td{padding:12px 10px;border-top:1px solid var(--border);background:#F8FAFC;font-weight:700;white-space:nowrap}
+  .foot-note{font-size:11.5px;color:#94A3B8;margin-top:12px;line-height:1.55}
+
+  /* ---------- Chat ---------- */
+  .chat-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .chat-avatar{width:36px;height:36px;border-radius:10px;background:#EFF6FF;border:1px solid #BFDBFE;color:var(--blue);display:grid;place-items:center;flex-shrink:0}
+  .chat-avatar svg{width:18px;height:18px}
+  .chat-title{font-size:14.5px;font-weight:700;letter-spacing:-.01em}
+  .live-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--emerald);background:#ECFDF5;border:1px solid #A7F3D0;padding:3px 9px;border-radius:999px;margin-top:3px}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.18);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(16,185,129,.18)}50%{box-shadow:0 0 0 5px rgba(16,185,129,.05)}}
+  .msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:16px;min-height:0}
+  .msg{display:flex;gap:10px;max-width:100%}
+  .msg.user{flex-direction:row-reverse}
+  .avatar{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:11px;font-weight:800}
+  .avatar.ai{background:var(--ink);color:#fff}
+  .avatar.me{background:#DBEAFE;color:#1D4ED8}
+  .avatar svg{width:14px;height:14px}
+  .bubble{font-size:13.5px;line-height:1.6;color:#1E293B;padding:11px 14px;border-radius:14px;max-width:88%}
+  .msg.user .bubble{background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+  .msg.ai .bubble{background:#F8FAFC;border:1px solid var(--border);border-bottom-left-radius:4px}
+  .bubble p{margin:0 0 8px}.bubble p:last-child{margin-bottom:0}
+  .bubble ul{margin:6px 0;padding-left:18px}
+  .bubble li{margin:4px 0}
+  .bubble b{font-weight:700;color:var(--ink)}
+  .msg.user .bubble b{color:#fff}
+  .toolcall{margin:0 0 10px;border:1px solid #E2E8F0;background:#fff;border-radius:9px;overflow:hidden}
+  .toolcall>button{width:100%;display:flex;align-items:center;gap:7px;padding:8px 11px;font-size:12px;color:#475569;text-align:left;min-height:36px}
+  .toolcall>button:hover{background:#F8FAFC}
+  .toolcall .zap{color:#D97706;display:inline-flex}
+  .toolcall .zap svg{width:13px;height:13px}
+  .toolcall .chev{margin-left:auto;color:#94A3B8;display:inline-flex;transition:transform .2s}
+  .toolcall .chev svg{width:14px;height:14px}
+  .toolcall.open .chev{transform:rotate(180deg)}
+  .toolcall pre{display:none;margin:0;padding:10px 12px;background:#0F172A;color:#A5F3FC;font-size:11.5px;line-height:1.6;overflow-x:auto}
+  .toolcall.open pre{display:block}
+  .cite{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--blue);background:#EFF6FF;border:1px solid #BFDBFE;padding:1px 8px;border-radius:999px;margin:0 2px;vertical-align:1px;min-height:24px;transition:all .15s;white-space:nowrap}
+  .cite:hover{background:#DBEAFE;border-color:#93C5FD}
+  .cite svg{width:11px;height:11px}
+  .typing{display:inline-flex;gap:4px;padding:4px 2px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#94A3B8;animation:blink 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
+  .chat-foot{border-top:1px solid var(--border);padding:12px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));flex-shrink:0;background:#fff}
+  .suggest{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px}
+  .suggest button{font-size:12px;font-weight:600;color:#475569;border:1px solid var(--border);background:#F8FAFC;padding:7px 12px;border-radius:999px;min-height:34px;text-align:left;transition:all .15s}
+  .suggest button:hover{border-color:#93C5FD;color:var(--blue);background:#EFF6FF}
+  .input-row{display:flex;gap:8px;align-items:center;border:1px solid #CBD5E1;border-radius:12px;padding:5px 5px 5px 14px;background:#fff;transition:border-color .15s,box-shadow .15s}
+  .input-row:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+  .input-row input{flex:1;border:none;outline:none;font:inherit;font-size:13.5px;color:var(--ink);background:transparent;min-width:0;min-height:36px}
+  .input-row input::placeholder{color:#94A3B8}
+  .send{width:38px;height:38px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center;flex-shrink:0;transition:background .15s}
+  .send:hover{background:#1D4ED8}
+  .send svg{width:16px;height:16px}
+  .chat-disclaimer{font-size:10.5px;color:#94A3B8;text-align:center;margin-top:9px}
+
+  /* toast */
+  #toast{position:fixed;left:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:60;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:12px 16px;border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.3);display:flex;align-items:center;gap:9px;opacity:0;transform:translateY(10px);pointer-events:none;transition:all .25s;max-width:min(92vw,440px)}
+  #toast.show{opacity:1;transform:none}
+  #toast svg{width:16px;height:16px;color:#34D399;flex-shrink:0}
+
+  @media (max-width:1180px){.nav-label{display:none}.brand .pill{display:none}}
+  @media (max-width:900px){
+    body{overflow:auto}
+    .navbar{height:auto;flex-wrap:wrap;padding:10px 14px;row-gap:10px}
+    .split{flex-direction:column;height:auto}
+    .left{width:100%;overflow:visible;padding:16px 14px 8px}
+    .right{width:100%;border-left:none;border-top:1px solid var(--border);height:78dvh}
+    .kpis{grid-template-columns:1fr}
+    .kpi-value{font-size:28px}
+    .table-scroll{overflow:visible}
+    table,thead,tbody,tfoot,tr,td{display:block;width:100%}
+    thead{display:none}
+    tbody tr{padding:10px 14px;border-bottom:1px solid #F1F5F9}
+    tbody td{border-bottom:none;padding:4px 0;display:flex;justify-content:space-between;gap:16px;text-align:right}
+    tbody td::before{content:attr(data-label);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#94A3B8;text-align:left;padding-top:2px}
+    tfoot tr{padding:10px 14px}
+    tfoot td{padding:4px 0;text-align:right}
+    .nav-actions{margin-left:auto}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<header class="navbar">
+  <div class="brand">
+    <div class="logo"><i data-lucide="scan-search"></i></div>
+    <div class="brand-name">TaxLens <span>AI</span></div>
+    <span class="pill">v1.0 Fintech Workspace</span>
+  </div>
+
+  <span class="nav-label" aria-hidden="true">Tax year</span>
+  <div class="seg" role="group" aria-label="Tax year">
+    <button type="button" data-year="uploaded" aria-pressed="true">Uploaded Year</button>
+    <button type="button" data-year="prior" aria-pressed="false">Prior Year</button>
+    <button type="button" data-year="compare" aria-pressed="false" class="blue">Compare YoY</button>
+  </div>
+
+  <span class="nav-label" aria-hidden="true">Filing status</span>
+  <div class="seg" role="group" aria-label="Filing status">
+    <button type="button" data-status="single" aria-pressed="true">Single</button>
+    <button type="button" data-status="married" aria-pressed="false">Married Joint</button>
+    <button type="button" data-status="hoh" aria-pressed="false">Head of Household</button>
+  </div>
+
+  <div class="nav-actions" style="margin-left:auto;display:flex;gap:8px">
+    <button type="button" class="btn" id="loadSample"><i data-lucide="folder-open"></i>Load Sample Docs</button>
+    <button type="button" class="btn btn-primary" id="uploadBtn">+ Upload PDF</button>
+    <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden aria-label="Upload a PDF document">
+  </div>
+</header>
+
+<div class="split">
+  <!-- ================= LEFT PANE ================= -->
+  <main class="left" id="leftPane" aria-label="Tax analysis">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+      <div>
+        <h1 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em">Tax slab analysis</h1>
+        <p id="contextLine" style="margin:3px 0 0;font-size:13px;color:#64748B" class="num">Uploaded Year — detected from document · Single filer · Standard deduction applied</p>
+      </div>
+      <span class="verified-badge"><i data-lucide="badge-check"></i><span id="extractBadge">Extraction verified · 2 docs</span></span>
+    </div>
+
+    <!-- KPI cards -->
+    <section class="kpis" aria-label="Key tax figures">
+      <div class="card kpi">
+        <div class="kpi-label"><i data-lucide="percent"></i>Effective Tax Rate</div>
+        <div class="kpi-value num" id="kpiEffective">14.8%</div>
+        <div class="kpi-sub num" id="kpiEffectiveSub">of <b>$120,000</b> gross income</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-label"><i data-lucide="layers"></i>Marginal Tax Bracket</div>
+        <div class="kpi-value num" id="kpiMarginal">22.0%</div>
+        <div class="kpi-sub num" id="kpiMarginalSub">on your next <b>$1</b> of income</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-label"><i data-lucide="receipt-text"></i>Estimated Total Tax</div>
+        <div class="kpi-value num"><span id="kpiTax">$17,760</span><span class="delta-chip num" id="kpiTaxDelta" hidden></span></div>
+        <div class="kpi-sub num" id="kpiTaxSub">Standard Deduction: <b>$15,000</b></div>
+      </div>
+    </section>
+
+    <!-- Simulator -->
+    <section class="card sim" aria-label="Interactive tax simulator">
+      <div class="sim-head">
+        <div>
+          <div class="card-title"><i data-lucide="sliders-horizontal"></i>Interactive Tax Simulator</div>
+          <div class="card-sub">Drag the slider — KPIs, bracket fill, and the slab table recalculate live.</div>
+        </div>
+        <div>
+          <div class="income-big num" id="incomeBig">$120,000</div>
+          <div class="income-cap">Gross annual income</div>
+        </div>
+      </div>
+
+      <label for="incomeSlider" class="sr-only" style="position:absolute;left:-9999px">Gross annual income in dollars</label>
+      <input type="range" id="incomeSlider" min="0" max="500000" step="1000" value="120000" aria-valuetext="$120,000">
+      <div class="scale num"><span>$0</span><span>$125k</span><span>$250k</span><span>$375k</span><span>$500k</span></div>
+
+      <div class="chips" role="group" aria-label="Quick-select income">
+        <button type="button" class="chip num" data-income="65000" aria-pressed="false">$65k</button>
+        <button type="button" class="chip num" data-income="120000" aria-pressed="true">$120k</button>
+        <button type="button" class="chip num" data-income="210000" aria-pressed="false">$210k</button>
+        <button type="button" class="chip num" data-income="350000" aria-pressed="false">$350k</button>
+      </div>
+
+      <div class="recon num" aria-live="polite">
+        <span>Gross <b id="rGross">$120,000</b></span><span class="op">−</span>
+        <span>Standard deduction <b id="rDed">$15,000</b></span><span class="op">=</span>
+        <span>Taxable income <b id="rTaxable">$105,000</b></span>
+        <span style="margin-left:auto">Take-home after tax <b id="rNet" style="color:#059669">$102,240</b></span>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-label"><span>How your income fills each bracket</span><span class="num" id="barTotal">$120,000 gross</span></div>
+        <div class="stack" id="stackBar" role="img" aria-label="Stacked bar showing income distributed across the standard deduction and tax brackets"></div>
+        <div class="legend num" id="stackLegend"></div>
+      </div>
+    </section>
+
+    <!-- Table -->
+    <section class="card table-card" aria-label="Extracted tax slabs" id="tableCard">
+      <div class="table-head">
+        <div>
+          <div class="card-title"><i data-lucide="table-2"></i><span id="tableTitle">Extracted Tax Slabs — Uploaded Year · Single</span></div>
+          <div class="card-sub" id="tableSub">Parsed from IRS Rev. Proc. · year detected from upload · every threshold traceable to source.</div>
+        </div>
+        <span class="verified-badge"><i data-lucide="shield-check"></i>Verified extraction</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <colgroup><col style="width:18%"><col style="width:21%"><col style="width:16%"><col style="width:12%"><col style="width:15%"><col style="width:18%"></colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Tax Rate (%)</th>
+              <th scope="col">Income Bracket</th>
+              <th scope="col" class="r">Taxable in Bucket</th>
+              <th scope="col" class="r">Tax Owed</th>
+              <th scope="col" class="r" id="deltaHead">YoY Threshold Delta</th>
+              <th scope="col">Provenance</th>
+            </tr>
+          </thead>
+          <tbody id="slabBody" class="num"></tbody>
+          <tfoot>
+            <tr class="num">
+              <td colspan="2" style="color:#475569;font-size:12px;letter-spacing:.04em;text-transform:uppercase">Total</td>
+              <td class="r" id="footTaxable">$105,000</td>
+              <td class="r" id="footTax">$17,760</td>
+              <td class="r" id="footDelta" style="color:#059669">—</td>
+              <td style="font-size:12px;color:#64748B;font-weight:500" id="footProv">2 docs indexed</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+    <p class="foot-note">Prototype mockup with sample extracted slabs. Figures apply the standard deduction only — no credits, capital-gains rates, or state tax. Citation pills in the copilot highlight the exact source row above.</p>
+  </main>
+
+  <!-- ================= RIGHT PANE / CHAT ================= -->
+  <aside class="right" aria-label="Grounded Tax Copilot chat">
+    <div class="chat-head">
+      <div class="chat-avatar"><i data-lucide="sparkles"></i></div>
+      <div style="min-width:0">
+        <div class="chat-title">Grounded Tax Copilot</div>
+        <span class="live-badge"><span class="live-dot"></span><span id="docsBadge">Calculator Tool Active • 2 Docs Indexed</span></span>
+      </div>
+      <button type="button" class="btn" id="clearChat" style="margin-left:auto;padding:6px 10px;font-size:12px" title="Reset conversation"><i data-lucide="rotate-ccw"></i>Reset</button>
+    </div>
+
+    <div class="msgs chat-scroll" id="msgs" aria-live="polite"></div>
+
+    <div class="chat-foot">
+      <div class="suggest" role="group" aria-label="Prompt suggestions">
+        <button type="button" data-prompt="What if I earn $210,000?">What if I earn $210,000?</button>
+        <button type="button" data-prompt="Explain my marginal vs effective rate">Marginal vs effective rate?</button>
+        <button type="button" data-prompt="How much do I save vs prior year?">How much do I save vs prior year?</button>
+      </div>
+      <form class="input-row" id="chatForm">
+        <label for="chatInput" style="position:absolute;left:-9999px">Ask the tax copilot</label>
+        <input id="chatInput" type="text" placeholder="Ask about brackets, deductions, YoY changes…" autocomplete="off">
+        <button type="submit" class="send" aria-label="Send message"><i data-lucide="arrow-up"></i></button>
+      </form>
+      <div class="chat-disclaimer">Answers are grounded in indexed docs · calculator tool verifies every number</div>
+    </div>
+  </aside>
+</div>
+
+<div id="toast" role="status"><i data-lucide="check-circle-2"></i><span id="toastText"></span></div>
+
+<script>
+/* ================= TaxLens AI — self-contained prototype logic ================= */
+var RATES  = [10, 12, 22, 24, 32, 35, 37];
+var COLORS = ['#38BDF8', '#2563EB', '#7C3AED', '#DB2777', '#EA580C', '#DC2626', '#7F1D1D'];
+var STATUS_LABEL = { single: 'Single', married: 'Married Joint', hoh: 'Head of Household' };
+
+/* Sample extracted slabs (upper threshold per rate; last = Infinity).
+   No tax year is hardcoded: the year is detected from whatever document
+   the user uploads, so the two datasets are labelled only by role —
+   "uploaded" (the detected year) and "prior" (the YoY comparison year).
+   Default state check — Uploaded Year, Single, $120,000 gross, $15,000
+   deduction, $105,000 taxable:
+   12,000@10% + 39,000@12% + 54,000@22% = $17,760 (14.8%, marginal 22%). */
+var DATA = {
+  uploaded: {
+    single:  { ded: 15000, caps: [12000, 51000, 115000, 220000, 280000, 375000, Infinity], doc: 'IRS Rev. Proc', page: 'p. 4' },
+    married: { ded: 30000, caps: [24000, 102000, 230000, 440000, 560000, 750000, Infinity], doc: 'IRS Rev. Proc', page: 'p. 5' },
+    hoh:     { ded: 22500, caps: [17000, 65000, 115000, 220000, 280000, 375000, Infinity], doc: 'IRS Rev. Proc', page: 'p. 6' }
+  },
+  prior: {
+    single:  { ded: 14600, caps: [11675, 49625, 111900, 214000, 272400, 364900, Infinity], doc: 'IRS Rev. Proc', page: 'p. 4' },
+    married: { ded: 29200, caps: [23350, 99250, 223800, 428000, 544800, 729800, Infinity], doc: 'IRS Rev. Proc', page: 'p. 5' },
+    hoh:     { ded: 21900, caps: [16550, 63250, 111900, 214000, 272400, 364900, Infinity], doc: 'IRS Rev. Proc', page: 'p. 6' }
+  }
+};
+var YEAR_LABEL = { uploaded: 'Uploaded Year', prior: 'Prior Year' };
+
+var state = { income: 120000, status: 'single', year: 'uploaded', docs: 2 };
+
+function fmt(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+function fmtSigned(n){ return (n >= 0 ? '+$' : '−$') + Math.abs(Math.round(n)).toLocaleString('en-US'); }
+function $(id){ return document.getElementById(id); }
+function icons(){ if (window.lucide) lucide.createIcons(); }
+
+/* Core calculator — the same function the copilot's tool call reports. */
+function calculateTax(gross, status, year){
+  var d = DATA[year][status];
+  var taxable = Math.max(0, gross - d.ded);
+  var buckets = [], tax = 0, marginal = 0, lower = 0;
+  for (var i = 0; i < RATES.length; i++){
+    var cap = d.caps[i];
+    var inBucket = Math.max(0, Math.min(taxable, cap) - lower);
+    var owed = inBucket * RATES[i] / 100;
+    buckets.push({ rate: RATES[i], lower: lower, upper: cap, inBucket: inBucket, owed: owed });
+    tax += owed;
+    if (inBucket > 0) marginal = RATES[i];
+    lower = cap;
+  }
+  if (taxable === 0) marginal = 0;
+  return { gross: gross, ded: d.ded, taxable: taxable, tax: tax, marginal: marginal,
+           effective: gross > 0 ? tax / gross * 100 : 0, buckets: buckets, doc: d.doc, page: d.page };
+}
+function activeYear(){ return state.year === 'compare' ? 'uploaded' : state.year; }
+
+/* ================= Render: KPIs + bar + table ================= */
+function render(){
+  var year = activeYear();
+  var r = calculateTax(state.income, state.status, year);
+  var rPrior = calculateTax(state.income, state.status, 'prior');
+  var rUploaded = calculateTax(state.income, state.status, 'uploaded');
+  var compare = state.year === 'compare';
+
+  $('contextLine').textContent = (compare ? 'Comparing Prior Year → Uploaded Year'
+      : year === 'uploaded' ? 'Uploaded Year — detected from document' : 'Prior Year') +
+    ' · ' + STATUS_LABEL[state.status] + ' filer · Standard deduction applied';
+  $('incomeBig').textContent = fmt(state.income);
+
+  /* KPI cards */
+  $('kpiEffective').textContent = r.effective.toFixed(1) + '%';
+  $('kpiEffectiveSub').innerHTML = 'of <b>' + fmt(state.income) + '</b> gross income';
+  $('kpiMarginal').textContent = r.marginal.toFixed(1) + '%';
+  $('kpiMarginalSub').innerHTML = r.taxable > 0
+    ? 'on your next <b>$1</b> of income' : 'no taxable income yet';
+  $('kpiTax').textContent = fmt(r.tax);
+  $('kpiTaxSub').innerHTML = 'Standard Deduction: <b>' + fmt(r.ded) + '</b>' +
+    (compare ? ' <span style="color:#94A3B8">(uploaded year)</span>' : '');
+  var chip = $('kpiTaxDelta');
+  if (compare && state.income > 0){
+    var diff = rUploaded.tax - rPrior.tax;
+    chip.hidden = false;
+    chip.textContent = fmtSigned(diff) + ' vs Prior Year';
+    chip.style.color = diff <= 0 ? '#059669' : '#DC2626';
+    chip.style.background = diff <= 0 ? '#ECFDF5' : '#FEF2F2';
+    chip.style.borderColor = diff <= 0 ? '#A7F3D0' : '#FECACA';
+  } else chip.hidden = true;
+
+  /* Reconciliation strip */
+  $('rGross').textContent = fmt(state.income);
+  $('rDed').textContent = fmt(r.ded);
+  $('rTaxable').textContent = fmt(r.taxable);
+  $('rNet').textContent = fmt(state.income - r.tax);
+
+  /* Stacked bar: deduction segment + one segment per filled bracket */
+  $('barTotal').textContent = fmt(state.income) + ' gross';
+  var bar = $('stackBar'), legend = $('stackLegend');
+  bar.innerHTML = ''; legend.innerHTML = '';
+  var total = Math.max(state.income, 1);
+  function segment(amount, cls, bg, label){
+    if (amount <= 0) return;
+    var pct = amount / total * 100;
+    var div = document.createElement('div');
+    div.className = cls; if (bg) div.style.background = bg;
+    div.style.width = pct + '%';
+    div.title = label + ': ' + fmt(amount);
+    if (pct >= 9) div.textContent = label;
+    bar.appendChild(div);
+    var item = document.createElement('span');
+    item.innerHTML = '<span class="sw" style="background:' + (bg || '#CBD5E1') + '"></span>' +
+      label + ' <b style="color:#0F172A">' + fmt(amount) + '</b>';
+    legend.appendChild(item);
+  }
+  segment(Math.min(state.income, r.ded), 'seg-ded', null, 'Deduction');
+  r.buckets.forEach(function(b, i){ segment(b.inBucket, '', COLORS[i], b.rate + '%'); });
+  if (state.income === 0){
+    bar.innerHTML = '<div style="width:100%;color:#94A3B8;font-weight:600">Move the slider to fill the brackets</div>';
+    legend.innerHTML = '<span>No income yet — standard deduction covers the first ' + fmt(r.ded) + '.</span>';
+  }
+
+  /* Slab table */
+  $('tableTitle').textContent = 'Extracted Tax Slabs — ' +
+    (compare ? 'Prior Year → Uploaded Year' : YEAR_LABEL[year]) + ' · ' + STATUS_LABEL[state.status];
+  $('tableSub').textContent = compare
+    ? 'Bracket column shows Prior Year → Uploaded Year thresholds · KPIs use uploaded-year slabs.'
+    : 'Parsed from IRS Rev. Proc. · year detected from upload · every threshold traceable to source.';
+  $('deltaHead').style.color = compare ? '#059669' : '';
+
+  var capsPrior = DATA.prior[state.status].caps, capsUploaded = DATA.uploaded[state.status].caps;
+  var html = '';
+  r.buckets.forEach(function(b, i){
+    var isMarginal = b.rate === r.marginal && r.taxable > 0;
+    var upperTxt = b.upper === Infinity ? 'and above' : fmt(b.upper);
+    var bracket;
+    if (compare && b.upper !== Infinity){
+      var lowerPrior = i === 0 ? 0 : capsPrior[i - 1];
+      bracket = '<span class="old">' + fmt(lowerPrior) + '–' + fmt(capsPrior[i]) + '</span> <span class="arrow">→</span> ' +
+        '<b style="color:#0F172A">' + fmt(b.lower) + '–' + fmt(capsUploaded[i]) + '</b>';
+    } else {
+      bracket = b.upper === Infinity ? fmt(b.lower) + ' and above' : fmt(b.lower) + ' – ' + upperTxt;
+    }
+    var delta = (capsUploaded[i] === Infinity || capsPrior[i] === Infinity) ? null : capsUploaded[i] - capsPrior[i];
+    html += '<tr data-rate="' + b.rate + '"' + (isMarginal ? ' class="is-marginal"' : '') + '>' +
+      '<td data-label="Tax rate"><span class="rate-dot" style="background:' + COLORS[i] + '"></span><span class="rate">' + b.rate + '%</span>' +
+        (isMarginal ? '<span class="here">YOU ARE HERE</span>' : '') + '</td>' +
+      '<td class="bracket" data-label="Income bracket">' + bracket + '</td>' +
+      '<td data-label="Taxable in bucket" class="r' + (b.inBucket ? '' : ' muted-cell') + '">' + (b.inBucket ? fmt(b.inBucket) : '—') + '</td>' +
+      '<td data-label="Tax owed" class="r' + (b.owed ? '' : ' muted-cell') + '" style="' + (b.owed ? 'font-weight:700' : '') + '">' +
+        (b.owed ? fmt(b.owed) : '—') + '</td>' +
+      '<td data-label="YoY threshold delta" class="r delta' + (compare ? '' : ' dim') + '">' + (delta === null ? '—' : fmtSigned(delta)) + '</td>' +
+      '<td class="prov" data-label="Provenance">' + r.page + ', Table 1 • <span class="v"><i data-lucide="badge-check"></i>Verified</span></td></tr>';
+  });
+  $('slabBody').innerHTML = html;
+  $('footTaxable').textContent = fmt(r.taxable);
+  $('footTax').textContent = fmt(r.tax);
+  $('footDelta').textContent = compare ? fmtSigned(rUploaded.tax - rPrior.tax) + ' tax' : '—';
+  $('footProv').textContent = state.docs + ' docs indexed';
+  icons();
+
+  /* Slider + chips sync */
+  var slider = $('incomeSlider');
+  slider.value = state.income;
+  slider.style.setProperty('--fill', (state.income / 500000 * 100) + '%');
+  slider.setAttribute('aria-valuetext', fmt(state.income));
+  document.querySelectorAll('.chip[data-income]').forEach(function(c){
+    c.setAttribute('aria-pressed', String(Number(c.dataset.income) === state.income));
+  });
+}
+
+/* ================= Controls ================= */
+$('incomeSlider').addEventListener('input', function(e){
+  state.income = Number(e.target.value); render();
+});
+document.querySelectorAll('.chip[data-income]').forEach(function(c){
+  c.addEventListener('click', function(){ state.income = Number(c.dataset.income); render(); });
+});
+document.querySelectorAll('[data-year]').forEach(function(b){
+  b.addEventListener('click', function(){
+    state.year = b.dataset.year;
+    document.querySelectorAll('[data-year]').forEach(function(x){
+      x.setAttribute('aria-pressed', String(x === b)); });
+    render();
+    toast(state.year === 'compare'
+      ? 'Compare YoY — showing Prior Year → Uploaded Year threshold deltas'
+      : state.year === 'uploaded'
+        ? 'Now using uploaded-year slabs — year detected from document'
+        : 'Now using prior-year slabs');
+  });
+});
+document.querySelectorAll('[data-status]').forEach(function(b){
+  b.addEventListener('click', function(){
+    state.status = b.dataset.status;
+    document.querySelectorAll('[data-status]').forEach(function(x){
+      x.setAttribute('aria-pressed', String(x === b)); });
+    render();
+    toast('Filing status: ' + STATUS_LABEL[state.status] + ' — brackets & deduction updated');
+  });
+});
+
+/* Toast + mock doc actions */
+var toastTimer;
+function toast(msg){
+  $('toastText').textContent = msg;
+  $('toast').classList.add('show'); icons();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ $('toast').classList.remove('show'); }, 3400);
+}
+function updateDocs(){
+  $('docsBadge').textContent = 'Calculator Tool Active • ' + state.docs + ' Docs Indexed';
+  $('extractBadge').textContent = 'Extraction verified · ' + state.docs + ' docs';
+  $('footProv').textContent = state.docs + ' docs indexed';
+}
+$('loadSample').addEventListener('click', function(){
+  if (state.docs < 2) state.docs = 2;
+  updateDocs();
+  $('tableCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  toast('Sample docs loaded — uploaded-year & prior-year IRS Rev. Proc. indexed and verified');
+});
+$('uploadBtn').addEventListener('click', function(){ $('fileInput').click(); });
+$('fileInput').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  toast('Indexing “' + f.name + '” — extracting tables…');
+  setTimeout(function(){
+    state.docs += 1; updateDocs();
+    toast('“' + f.name + '” indexed · slabs extracted and verified (' + state.docs + ' docs total)');
+  }, 900);
+  e.target.value = '';
+});
+
+/* ================= Chat ================= */
+var msgs = $('msgs');
+function scrollChat(){ msgs.scrollTop = msgs.scrollHeight; }
+function citePill(year, rate){
+  var d = DATA[year][state.status];
+  return '<button type="button" class="cite" data-cite-rate="' + rate + '" data-cite-year="' + year +
+    '" title="Highlight the ' + rate + '% row in the slab table"><i data-lucide="file-text"></i>' +
+    d.doc + ', ' + d.page + '</button>';
+}
+function toolCallHTML(gross, status, year, r){
+  var yearArg = year === 'prior' ? 'year="prior_year"' : 'year="detected"';
+  var yearJson = year === 'prior' ? '"prior year"' : '"detected from upload"';
+  return '<div class="toolcall"><button type="button" class="tool-toggle" aria-expanded="false">' +
+    '<span class="zap" aria-hidden="true">⚡</span><span class="mono">Tool Call: calculate_tax(' +
+    gross + ', "' + status + '", ' + yearArg + ')</span>' +
+    '<span class="chev"><i data-lucide="chevron-down"></i></span></button>' +
+    '<pre class="mono">{\n  "gross_income": ' + gross + ',\n  "filing_status": "' + status +
+    '",\n  "tax_year": ' + yearJson + ',\n  "standard_deduction": ' + r.ded +
+    ',\n  "taxable_income": ' + r.taxable + ',\n  "total_tax": ' + Math.round(r.tax) +
+    ',\n  "effective_rate": "' + r.effective.toFixed(1) + '%",\n  "marginal_rate": "' +
+    r.marginal.toFixed(1) + '%"\n}</pre></div>';
+}
+function addMsg(role, html){
+  var wrap = document.createElement('div');
+  wrap.className = 'msg ' + role;
+  wrap.innerHTML = '<div class="avatar ' + (role === 'ai' ? 'ai' : 'me') + '">' +
+    (role === 'ai' ? '<i data-lucide="sparkles"></i>' : 'KM') + '</div>' +
+    '<div class="bubble">' + html + '</div>';
+  msgs.appendChild(wrap); icons(); scrollChat();
+  return wrap;
+}
+function seedConversation(){
+  msgs.innerHTML = '';
+  var r = calculateTax(120000, 'single', 'uploaded');
+  var rPrior = calculateTax(120000, 'single', 'prior');
+  addMsg('user', '<p>What\'s the tax impact on <b>$120,000</b> as a single filer, and how does it compare with the prior year?</p>');
+  addMsg('ai',
+    toolCallHTML(120000, 'single', 'uploaded', r) +
+    '<p>On <b>$120,000</b> gross (single, uploaded year — detected from your document), after the <b>$15,000</b> standard deduction your taxable income is <b>$105,000</b> ' +
+      citePill('uploaded', 22) + '</p>' +
+    '<ul>' +
+    '<li><b>Estimated total tax: $17,760</b> — a <b>14.8%</b> effective rate on gross income.</li>' +
+    '<li>Your top dollars sit in the <b>22% bracket</b> ($51,000 – $115,000 of taxable income), so that\'s your marginal rate ' +
+      citePill('uploaded', 22) + '</li>' +
+    '<li>The first <b>$12,000</b> of taxable income is taxed at just <b>10%</b>, and the next $39,000 at 12% ' +
+      citePill('uploaded', 10) + '</li>' +
+    '<li><b>Vs prior year:</b> thresholds shifted up (10% cap $11,675 → <b>$12,000</b>, +$325) and the deduction rose from $14,600 to $15,000, ' +
+      'so the same income would have owed <b>' + fmt(rPrior.tax) + '</b> last year — a saving of <b>' + fmt(rPrior.tax - r.tax) + '</b> ' +
+      citePill('prior', 10) + '</li>' +
+    '</ul>' +
+    '<p>Try the slider on the left — or ask me “what if I earn $210,000?” and I\'ll run the calculator.</p>');
+}
+
+/* Citation pill → highlight matching table row */
+msgs.addEventListener('click', function(e){
+  var toggle = e.target.closest('.tool-toggle');
+  if (toggle){
+    var box = toggle.closest('.toolcall');
+    box.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(box.classList.contains('open')));
+    scrollChat(); return;
+  }
+  var cite = e.target.closest('[data-cite-rate]');
+  if (cite){
+    var rate = cite.dataset.citeRate;
+    var row = document.querySelector('#slabBody tr[data-rate="' + rate + '"]');
+    if (!row) return;
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.querySelectorAll('#slabBody tr.flash').forEach(function(x){ x.classList.remove('flash'); });
+    /* restart the flash even on repeat clicks */
+    void row.offsetWidth;
+    row.classList.add('flash');
+    setTimeout(function(){ row.classList.remove('flash'); }, 2200);
+    toast(rate + '% bracket row highlighted — source: ' + DATA[cite.dataset.citeYear][state.status].doc +
+      ', ' + DATA[cite.dataset.citeYear][state.status].page + ', Table 1');
+  }
+});
+
+/* Simulated grounded replies, computed from live simulator state */
+function replyFor(text){
+  var year = activeYear(), status = state.status;
+  var amountMatch = text.replace(/,/g, '').match(/\$?\s*(\d+(?:\.\d+)?)\s*(k\b|thousand)?/i);
+  var asked = null;
+  if (amountMatch && /\$|earn|income|salary|make/i.test(text)){
+    asked = Number(amountMatch[1]) * (amountMatch[2] ? 1000 : 1);
+    if (asked > 0 && asked <= 500000 && asked !== state.income){
+      state.income = Math.round(asked / 1000) * 1000; render();
+    } else asked = state.income;
+  }
+  var income = asked || state.income;
+  var r = calculateTax(income, status, year);
+  var rPrior = calculateTax(income, status, 'prior');
+  var rUploaded = calculateTax(income, status, 'uploaded');
+  var top = r.buckets.filter(function(b){ return b.inBucket > 0; }).pop();
+  var lower = text.toLowerCase(), body;
+
+  if ((/save|saving|prior|previous|compare|yoy|difference|change/.test(lower) || /\b20\d\d\b/.test(lower)) && !asked){
+    body = '<p>At <b>' + fmt(income) + '</b> (' + STATUS_LABEL[status] + '), the uploaded-year slabs save you <b>' +
+      fmt(Math.max(0, rPrior.tax - rUploaded.tax)) + '</b> versus the prior year ' + citePill('uploaded', rUploaded.marginal || 10) + '</p><ul>' +
+      '<li>Prior year tax: <b>' + fmt(rPrior.tax) + '</b> (' + rPrior.effective.toFixed(1) + '% effective, deduction ' + fmt(rPrior.ded) + ')</li>' +
+      '<li>Uploaded year tax: <b>' + fmt(rUploaded.tax) + '</b> (' + rUploaded.effective.toFixed(1) + '% effective, deduction ' + fmt(rUploaded.ded) + ')</li>' +
+      '<li>Every threshold moves up — e.g. the 10% cap rises <b>' + fmtSigned(DATA.uploaded[status].caps[0] - DATA.prior[status].caps[0]) +
+      '</b> ' + citePill('uploaded', 10) + '</li></ul>' +
+      '<p>Flip the navbar to <b>Compare YoY</b> to see every Prior Year → Uploaded Year delta in the table.</p>';
+    return toolCallHTML(income, status, 'uploaded', rUploaded) + body;
+  }
+  if (/marginal|effective/.test(lower) && !asked){
+    body = '<p>They answer two different questions, at your current <b>' + fmt(income) + '</b> (' +
+      STATUS_LABEL[status] + ', ' + YEAR_LABEL[year].toLowerCase() + ') ' + citePill(year, r.marginal || 10) + '</p><ul>' +
+      '<li><b>Marginal rate ' + r.marginal.toFixed(1) + '%</b> — the rate on your <i>next</i> dollar. ' +
+      (top ? 'Your top ' + fmt(top.inBucket) + ' of taxable income sits in this bracket.' : '') + '</li>' +
+      '<li><b>Effective rate ' + r.effective.toFixed(1) + '%</b> — total tax ' + fmt(r.tax) +
+      ' spread over your whole gross income, because lower brackets and the ' + fmt(r.ded) + ' deduction pull the average down.</li>' +
+      '<li>A raise is never taxed entirely at the marginal rate — only the slice above each threshold is.</li></ul>';
+    return toolCallHTML(income, status, year, r) + body;
+  }
+  body = '<p>' + (asked ? 'Updated the simulator to <b>' + fmt(income) + '</b>. ' : '') +
+    'For <b>' + fmt(income) + '</b> gross (' + STATUS_LABEL[status] + ', ' + YEAR_LABEL[year].toLowerCase() + '), taxable income is <b>' +
+    fmt(r.taxable) + '</b> after the ' + fmt(r.ded) + ' standard deduction ' + citePill(year, r.marginal || 10) + '</p><ul>' +
+    '<li><b>Estimated total tax: ' + fmt(r.tax) + '</b> — ' + r.effective.toFixed(1) + '% effective rate.</li>' +
+    '<li>Marginal bracket: <b>' + r.marginal.toFixed(1) + '%</b>' +
+    (top ? ' (' + fmt(top.inBucket) + ' of taxable income in this bucket, ' + fmt(top.owed) + ' of tax)' : '') + '.</li>' +
+    '<li>Take-home after federal tax: <b>' + fmt(income - r.tax) + '</b>. In the prior year the same income would have owed ' +
+    fmt(rPrior.tax) + ' ' + citePill('prior', rPrior.marginal || 10) + '</li></ul>';
+  return toolCallHTML(income, status, year, r) + body;
+}
+function sendChat(text){
+  text = (text || '').trim();
+  if (!text) return;
+  addMsg('user', '<p></p>').querySelector('.bubble p').textContent = text;
+  var typing = addMsg('ai', '<span class="typing" aria-label="Copilot is calculating"><i></i><i></i><i></i></span>');
+  setTimeout(function(){
+    typing.querySelector('.bubble').innerHTML = replyFor(text);
+    icons(); scrollChat();
+  }, 650);
+}
+document.querySelectorAll('[data-prompt]').forEach(function(b){
+  b.addEventListener('click', function(){ sendChat(b.dataset.prompt); });
+});
+$('chatForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var v = $('chatInput').value; $('chatInput').value = '';
+  sendChat(v);
+});
+$('clearChat').addEventListener('click', function(){
+  seedConversation(); toast('Conversation reset to the sample $120,000 walkthrough');
+});
+
+/* ================= Init ================= */
+render();
+seedConversation();
+updateDocs();
+icons();
+</script>
+</body>
+</html>

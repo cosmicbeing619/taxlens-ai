@@ -1,0 +1,998 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TaxLens AI API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "description": "A cheap liveness check for the single-command startup.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/heartbeat": {
+      "post": {
+        "summary": "Register Tab",
+        "description": "A tab registered or beat: cancel any pending wipe (ADR-002).",
+        "operationId": "register_tab_session_heartbeat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SessionRegisterRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/register": {
+      "post": {
+        "summary": "Register Tab",
+        "description": "A tab registered or beat: cancel any pending wipe (ADR-002).",
+        "operationId": "register_tab_session_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SessionRegisterRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/end": {
+      "post": {
+        "summary": "Reset Session",
+        "description": "Accept a reset/end-session signal as a pending wipe (idempotent).\n\nBeacon-safe: accepted while busy rather than rejected, held for the\ngrace period, then executed (FR5.2, FR5.3). Safe on an empty store.",
+        "operationId": "reset_session_session_end_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/reset": {
+      "post": {
+        "summary": "Reset Session",
+        "description": "Accept a reset/end-session signal as a pending wipe (idempotent).\n\nBeacon-safe: accepted while busy rather than rejected, held for the\ngrace period, then executed (FR5.2, FR5.3). Safe on an empty store.",
+        "operationId": "reset_session_session_reset_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents": {
+      "post": {
+        "summary": "Upload Document",
+        "description": "Upload one PDF file and extract its slabs synchronously (FR4.3).\n\nThe atomic sequence (ADR-004, under the store epoch activated here):\nextract (the production pipeline parses once and itself refuses a\nduplicate year before extraction) -> duplicate refusal for any other\npipeline -> persist -> index -> only after full success, evict the\noldest-uploaded year when a third distinct year arrives. A failed\nstep changes nothing retained; a storage failure during extraction\nor while saving slab sets, and an indexing failure, compensates by\ndeleting the just-persisted bundle; a session-ended persistence\nrefusal discards the result (FR5.3, FR6.4).",
+        "operationId": "upload_document_documents_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_document_documents_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractionAccepted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/slabs": {
+      "get": {
+        "summary": "List Slabs",
+        "description": "Persisted slabs for a year and status (single by default).",
+        "operationId": "list_slabs_slabs_get",
+        "parameters": [
+          {
+            "name": "tax_year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tax Year"
+            }
+          },
+          {
+            "name": "filing_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FilingStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filing Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SlabSet"
+                  },
+                  "title": "Response List Slabs Slabs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/simulate": {
+      "post": {
+        "summary": "Simulate",
+        "description": "Deterministic tax computation for one income.",
+        "operationId": "simulate_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat": {
+      "post": {
+        "summary": "Chat",
+        "description": "One grounded copilot question (non-streaming).",
+        "operationId": "chat_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/diff": {
+      "get": {
+        "summary": "Diff",
+        "description": "Year-over-year threshold and deduction deltas.",
+        "operationId": "diff_diff_get",
+        "parameters": [
+          {
+            "name": "prior_year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Prior Year"
+            }
+          },
+          {
+            "name": "uploaded_year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Uploaded Year"
+            }
+          },
+          {
+            "name": "filing_status",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FilingStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiffResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_upload_document_documents_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_document_documents_post"
+      },
+      "BracketDeltaOut": {
+        "properties": {
+          "rate_pct": {
+            "type": "number",
+            "title": "Rate Pct"
+          },
+          "threshold_delta": {
+            "type": "number",
+            "title": "Threshold Delta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rate_pct",
+          "threshold_delta"
+        ],
+        "title": "BracketDeltaOut",
+        "description": "One bracket row of the diff response."
+      },
+      "BucketOut": {
+        "properties": {
+          "rate_pct": {
+            "type": "number",
+            "title": "Rate Pct"
+          },
+          "in_bucket": {
+            "type": "number",
+            "title": "In Bucket"
+          },
+          "owed": {
+            "type": "number",
+            "title": "Owed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rate_pct",
+          "in_bucket",
+          "owed"
+        ],
+        "title": "BucketOut",
+        "description": "One bracket row of the simulate response."
+      },
+      "ChatRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Message"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryItem"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "History"
+          },
+          "filing_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilingStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tax_year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2100.0,
+                "minimum": 1900.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Year"
+          },
+          "income": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "ge": 0,
+                "le": 500000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Income"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ChatRequest",
+        "description": "POST /chat body: the question plus at most four seed turns (BR2.10).\n\nThe optional context fields carry the workspace's current selections\n(filing status, tax year, income) so questions that leave them\nimplicit (\"What if I earn $210,000?\") can be answered from the\ncalculator instead of abstaining."
+      },
+      "ChatResponse": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationOut"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "tool_calls": {
+            "items": {
+              "$ref": "#/components/schemas/ToolCallOut"
+            },
+            "type": "array",
+            "title": "Tool Calls"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "ChatResponse",
+        "description": "POST /chat result."
+      },
+      "CitationOut": {
+        "properties": {
+          "doc_year": {
+            "type": "integer",
+            "maximum": 2100.0,
+            "minimum": 1900.0,
+            "title": "Doc Year"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Page"
+          },
+          "target_row": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Row"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_year",
+          "page"
+        ],
+        "title": "CitationOut",
+        "description": "One citation of a chat answer."
+      },
+      "Confidence": {
+        "type": "string",
+        "enum": [
+          "full",
+          "partial"
+        ],
+        "title": "Confidence",
+        "description": "Whether an extraction covered everything the document appeared to contain."
+      },
+      "DiffResponse": {
+        "properties": {
+          "deduction_delta": {
+            "type": "number",
+            "title": "Deduction Delta"
+          },
+          "brackets": {
+            "items": {
+              "$ref": "#/components/schemas/BracketDeltaOut"
+            },
+            "type": "array",
+            "title": "Brackets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "deduction_delta"
+        ],
+        "title": "DiffResponse",
+        "description": "GET /diff result."
+      },
+      "ExtractionAccepted": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "slab_sets": {
+            "items": {
+              "$ref": "#/components/schemas/SlabSet"
+            },
+            "type": "array",
+            "title": "Slab Sets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "confidence"
+        ],
+        "title": "ExtractionAccepted",
+        "description": "POST /documents success body."
+      },
+      "FilingStatus": {
+        "type": "string",
+        "enum": [
+          "single",
+          "married_joint",
+          "married_separate",
+          "head_of_household"
+        ],
+        "title": "FilingStatus",
+        "description": "The four US federal filing statuses, spelled as Contract 1 spells them."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HistoryItem": {
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/TurnRole"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "HistoryItem",
+        "description": "One seed turn a client may send with a chat request."
+      },
+      "SessionRegisterRequest": {
+        "properties": {
+          "tab_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tab Id"
+          }
+        },
+        "type": "object",
+        "title": "SessionRegisterRequest",
+        "description": "POST /session/register|heartbeat body: the registering tab, if named."
+      },
+      "SessionStatusResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "pending_wipe": {
+            "type": "boolean",
+            "title": "Pending Wipe",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "SessionStatusResponse",
+        "description": "Session lifecycle acknowledgement (registration, pending wipe, reset)."
+      },
+      "SimulateRequest": {
+        "properties": {
+          "income": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 500000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Income"
+          },
+          "filing_status": {
+            "$ref": "#/components/schemas/FilingStatus"
+          },
+          "tax_year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2100.0,
+                "minimum": 1900.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Year"
+          }
+        },
+        "type": "object",
+        "required": [
+          "income",
+          "filing_status"
+        ],
+        "title": "SimulateRequest",
+        "description": "POST /simulate body: an income, a status and an optional year."
+      },
+      "SimulateResponse": {
+        "properties": {
+          "tax": {
+            "type": "number",
+            "title": "Tax"
+          },
+          "effective_rate": {
+            "type": "number",
+            "title": "Effective Rate"
+          },
+          "marginal_rate": {
+            "type": "number",
+            "title": "Marginal Rate"
+          },
+          "taxable_income": {
+            "type": "number",
+            "title": "Taxable Income"
+          },
+          "deduction": {
+            "type": "number",
+            "title": "Deduction"
+          },
+          "buckets": {
+            "items": {
+              "$ref": "#/components/schemas/BucketOut"
+            },
+            "type": "array",
+            "title": "Buckets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tax",
+          "effective_rate",
+          "marginal_rate",
+          "taxable_income",
+          "deduction"
+        ],
+        "title": "SimulateResponse",
+        "description": "POST /simulate result (Contract 2 names)."
+      },
+      "SlabSet": {
+        "properties": {
+          "slab_set_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Slab Set Id"
+          },
+          "tax_year": {
+            "type": "integer",
+            "maximum": 2100.0,
+            "minimum": 1900.0,
+            "title": "Tax Year"
+          },
+          "filing_status": {
+            "$ref": "#/components/schemas/FilingStatus"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency",
+            "default": "USD"
+          },
+          "document_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Document Id"
+          },
+          "standard_deduction": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Standard Deduction"
+          },
+          "deduction_source_page": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Deduction Source Page"
+          },
+          "brackets": {
+            "items": {
+              "$ref": "#/components/schemas/TaxBracket"
+            },
+            "type": "array",
+            "title": "Brackets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slab_set_id",
+          "tax_year",
+          "filing_status",
+          "document_id",
+          "standard_deduction",
+          "deduction_source_page"
+        ],
+        "title": "SlabSet",
+        "description": "The normalized tax slabs for one filing status of one tax year.\n\nUnique on ``(tax_year, filing_status)``: a newer extraction replaces the\nolder one, so the single-set lookup stays unambiguous."
+      },
+      "TaxBracket": {
+        "properties": {
+          "bracket_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Bracket Id"
+          },
+          "rate_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Rate Pct"
+          },
+          "min_income": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Min Income"
+          },
+          "max_income": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Income"
+          },
+          "source_page": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Source Page"
+          },
+          "source_table_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source Table Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bracket_id",
+          "rate_pct",
+          "min_income",
+          "source_page",
+          "source_table_id"
+        ],
+        "title": "TaxBracket",
+        "description": "One ordered tax bracket inside a slab set."
+      },
+      "ToolCallOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "args": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Args"
+          },
+          "result": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "args",
+          "result"
+        ],
+        "title": "ToolCallOut",
+        "description": "One tool invocation the UI renders (NFR6.7)."
+      },
+      "TurnRole": {
+        "type": "string",
+        "enum": [
+          "user",
+          "assistant"
+        ],
+        "title": "TurnRole",
+        "description": "Who authored a conversation turn."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

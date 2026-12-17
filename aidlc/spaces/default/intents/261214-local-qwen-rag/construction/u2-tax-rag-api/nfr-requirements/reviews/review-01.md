@@ -1,0 +1,32 @@
+## Review
+
+**Verdict:** NOT-READY
+**Reviewer:** aidlc-architecture-reviewer-agent
+**Date:** 2026-12-14
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Major | aidlc/spaces/default/intents/261214-local-qwen-rag/construction/u2-tax-rag-api/nfr-requirements/traceability.json > coverage rows for NFR2, NFR3 and NFR7 | All three are marked OK, but their targets are business-rule IDs (BR2.1, BR2.4, BR2.13), a test command and lint tools; no NFR2.y, NFR3.y or NFR7.y requirement exists in any of the unit's NFR artifacts, so the OK status points at nothing a reader can trace. | Add the missing detailed requirements in the owning artifacts (for example exact-Decimal tax figures and zero LLM arithmetic for NFR2, the coverage floor plus the golden eval for NFR3, the Ruff/Black/mypy gates for NFR7), give each an NFRx.y ID, and point coverage at those IDs - or mark the row N/A with the reason. | New |
+| R-02 | Major | aidlc/spaces/default/intents/261214-local-qwen-rag/construction/u2-tax-rag-api/nfr-requirements/performance-requirements.md > NFR1.4, with reliability-requirements.md NFR6.2 and NFR6.5 | NFR1.4 calls 60 s a hard budget for POST /chat and NFR6.2 promises the 504 after that 60 s budget, while NFR6.5 and Contract 3 allow one retry on timeout - so the worst case is about 120 s and the timeout test has no single bound to assert. | Decide whether 60 s is per attempt or the whole request, state it once, and make the retry fit inside the budget (or raise the stated budget to cover two attempts) in both artifacts. | New |
+| R-03 | Major | aidlc/spaces/default/intents/261214-local-qwen-rag/construction/u2-tax-rag-api/nfr-requirements/observability-requirements.md > NFR6.8 | NFR6.8 says slab rows carry source_table_id through GET /slabs to the UI, but neither Contract 1's TaxBracket nor Contract 2's SlabSet schema has that field - only source_page and bracket_id - so the UI cannot rely on it. | Add source_table_id to the SlabSet bracket schema in Contract 2 (and Contract 1 with U1), or restate NFR6.8 in terms of the fields that are actually published. | New |
+| R-04 | Minor | aidlc/spaces/default/intents/261214-local-qwen-rag/construction/u2-tax-rag-api/nfr-requirements/security-requirements.md > whole artifact (no authentication or authorization row) | The artifact never states that the API has no authentication or authorization and why; the Q&A answer records "no authn (local single-user)" but that reasoning did not reach the security requirements, and CORS/origin handling (Contract 2 allows the localhost:3000 dev origin) is not discussed as a threat consideration. | Add a row recording the trust model: single-user local process bound to 127.0.0.1, no authn/authz, which origins may call it, and whether mutating endpoints check Origin. | New |
+| R-05 | Minor | aidlc/spaces/default/intents/261214-local-qwen-rag/construction/u2-tax-rag-api/nfr-requirements/tech-stack-decisions.md > DB row | The rationale says "SQLite chosen at Q2", but Q2 is the security-scope question; the database choice appears in Q6. | Correct the reference to Q6. | New |
+| R-06 | Minor | aidlc/spaces/default/intents/261214-local-qwen-rag/construction/u2-tax-rag-api/nfr-requirements/tech-stack-decisions.md > Lint/format/types row | mypy is labelled "Team-affirmed", but the affirmed practices and requirements name only Ruff and Black for Python (and Prettier/ESLint for TypeScript), so the affirmation claim is not accurate for mypy. | Give mypy its own rationale (strict typing at the contract boundary) or mark it as a project choice rather than team-affirmed. | New |
+| R-07 | Minor | aidlc/spaces/default/intents/261214-local-qwen-rag/construction/u2-tax-rag-api/nfr-requirements/security-requirements.md > NFR5.7 | It says `.env` is gitignored, but the workspace .gitignore has no .env entry. | Add .env (and .env.*) to .gitignore, or drop the claim. | New |
+| R-08 | Minor | aidlc/spaces/default/intents/261214-local-qwen-rag/construction/u2-tax-rag-api/nfr-requirements/scalability-requirements.md > NFR1.8 | NFR1.8 says SQLite WAL lets reads interleave, but NFR1.6 (and BR2.11, and Contract 2's 429 on every endpoint) allows exactly one in-flight request, so no read can ever interleave with a write at the API level. | Say what WAL is actually for (crash safety, future relaxation) or scope the single-request limit to mutating endpoints and update the contract. | New |
+| R-09 | Minor | aidlc/spaces/default/intents/261214-local-qwen-rag/construction/u2-tax-rag-api/nfr-requirements/performance-requirements.md > NFR1.3, with Contract 3 timeouts | POST /documents targets under 15 s, but the model port allows a 30 s embedding timeout and Contract 2 lists a 60 s model timeout for the same endpoint; the artifact does not say which bound applies to ingestion or what a timeout there returns. | State the embedding timeout and the REST outcome for an ingestion timeout, and reconcile them with the 15 s target. | New |
+| R-10 | Minor | aidlc/spaces/default/intents/261214-local-qwen-rag/construction/u2-tax-rag-api/nfr-requirements/security-requirements.md > NFR5.3 | "U2 enforces the size/page/document caps before reading bytes" cannot hold for the page cap: the page count is only known after the PDF is parsed, so the page check happens after the bytes are read. | Say which caps are checked up front (size, document count) and that the page cap is checked from the parser's page count, with its error mapped to 413. | New |
+
+### Validation Tool Results
+
+| Tool | Result | Interpretation |
+|---|---|---|
+| (none provided) | not run | The dispatch named no validation command. The stage's sensors (required-sections, upstream-coverage, linter, type-check, traceability) run at the approval gate; traceability coverage was checked by reading each coverage row against the NFRx.y IDs in the artifacts. |
+
+### Summary
+
+The NFR set is coherent on the local-only, single-user constraints - every NFRx.y ID is unique across the five requirement artifacts, and the one-concurrent-request limit matches BR2.11 and the 429 rules in Contract 2 - but three gaps block it: NFR2, NFR3 and NFR7 are claimed covered with no NFRx.y requirement behind them, the 60 s chat budget contradicts the one retry, and NFR6.8 promises the UI a source_table_id the published schema does not carry.

@@ -1,0 +1,19 @@
+{
+  "stage": "nfr-design",
+  "unit": "u3-split-pane-ui",
+  "upstream_ids": ["NFR1.1","NFR1.2","NFR1.3","NFR1.4","NFR1.5","NFR5.1","NFR5.2","NFR5.3","NFR5.4","NFR5.5","NFR5.6","NFR5.7"],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "lean single route, purged Tailwind, FCP < 1.5 s" },
+    { "id": "NFR1.2", "status": "OK", "target": "150 ms debounce + memoized panels" },
+    { "id": "NFR1.3", "status": "OK", "target": "keyed memoized message list" },
+    { "id": "NFR1.4", "status": "OK", "target": "no charting dependency; CSS-only bar" },
+    { "id": "NFR1.5", "status": "OK", "target": "single-flight FIFO queue with 429 handling" },
+    { "id": "NFR5.1", "status": "OK", "target": "one API origin from env" },
+    { "id": "NFR5.2", "status": "OK", "target": "no telemetry SDKs (dependency test)" },
+    { "id": "NFR5.3", "status": "OK", "target": "text-node rendering only; no innerHTML" },
+    { "id": "NFR5.4", "status": "OK", "target": "no credential storage" },
+    { "id": "NFR5.5", "status": "OK", "target": "client validation mirroring the server" },
+    { "id": "NFR5.6", "status": "OK", "target": "CSP via next.config headers" },
+    { "id": "NFR5.7", "status": "OK", "target": "envelope message as text; detail never shown" }
+  ]
+}

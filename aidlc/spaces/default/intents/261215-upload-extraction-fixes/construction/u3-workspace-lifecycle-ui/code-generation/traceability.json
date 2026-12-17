@@ -1,0 +1,24 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-workspace-lifecycle-ui",
+  "upstream_ids": [
+    "FR3.1",
+    "FR4.2",
+    "FR4.3",
+    "FR4.4",
+    "FR5.2",
+    "FR5.3",
+    "FR6.5",
+    "FR7.1"
+  ],
+  "coverage": [
+    { "id": "FR3.1", "status": "OK", "target": "web/src/components/upload-dropzone.tsx" },
+    { "id": "FR4.2", "status": "OK", "target": "web/src/components/workspace-shell.tsx" },
+    { "id": "FR4.3", "status": "OK", "target": "web/src/components/navbar.tsx" },
+    { "id": "FR4.4", "status": "OK", "target": "web/src/components/workspace-shell.tsx" },
+    { "id": "FR5.2", "status": "OK", "target": "web/src/hooks/use-tab-session.ts" },
+    { "id": "FR5.3", "status": "OK", "target": "web/src/lib/api.ts" },
+    { "id": "FR6.5", "status": "OK", "target": "web/src/components/workspace-shell.tsx" },
+    { "id": "FR7.1", "status": "OK", "target": "web/src/components/workspace-shell.tsx" }
+  ]
+}

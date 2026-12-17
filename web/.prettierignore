@@ -1,0 +1,7 @@
+node_modules/
+.next/
+coverage/
+next-env.d.ts
+src/lib/api-types.ts
+openapi/taxlens-api.json
+package-lock.json

@@ -1,0 +1,20 @@
+{
+  "stage": "nfr-design",
+  "unit": "u1-extraction-pipeline",
+  "upstream_ids": ["NFR1.1", "NFR1.2", "NFR2.1", "NFR3.1", "NFR5.1", "NFR5.2", "NFR5.3", "NFR5.4", "NFR5.5", "NFR5.6", "NFR6.1", "NFR7.1", "NFR7.2"],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "page-by-page parsing; no full-document buffer beyond per-page tables; benchmark test enforces under 5 s" },
+    { "id": "NFR1.2", "status": "OK", "target": "one bounded model call per document with at most 4 candidate pages in context" },
+    { "id": "NFR2.1", "status": "OK", "target": "golden-file tests over the sample tables; normalization is the only arithmetic in U1" },
+    { "id": "NFR3.1", "status": "OK", "target": "pytest + coverage gate run by make check" },
+    { "id": "NFR5.1", "status": "OK", "target": "no network capability in U1; model and persistence reached only through local ports" },
+    { "id": "NFR5.2", "status": "OK", "target": "no telemetry; structured local stderr logging only" },
+    { "id": "NFR5.3", "status": "OK", "target": "pdfplumber-only parsing with exception mapping to corrupt_pdf/encrypted_pdf and per-page resource bounds" },
+    { "id": "NFR5.4", "status": "OK", "target": "Pydantic schema validation, invariants, one repair retry then refusal" },
+    { "id": "NFR5.5", "status": "OK", "target": "tables plus schema only in the prompt, no tools, schema-validated reply" },
+    { "id": "NFR5.6", "status": "OK", "target": "log hygiene at every level - ids, stages, durations, warning counts, refusal codes only" },
+    { "id": "NFR6.1", "status": "OK", "target": "structured local logging design with per-stage durations and warnings carried on ExtractionResult" },
+    { "id": "NFR7.1", "status": "OK", "target": "Ruff + Black run by make check" },
+    { "id": "NFR7.2", "status": "OK", "target": "full type hints, mypy-clean public signatures" }
+  ]
+}

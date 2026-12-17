@@ -1,0 +1,18 @@
+[
+  {
+    "uuid": "01a2758b-bd91-77cc-a982-84e98c4a5253",
+    "slug": "local-qwen-rag",
+    "dirName": "261214-local-qwen-rag",
+    "scope": "feature",
+    "status": "complete",
+    "request": "ddfce2d7"
+  },
+  {
+    "uuid": "01a27b2a-213d-7575-953d-485a2f0d4075",
+    "slug": "upload-extraction-fixes",
+    "dirName": "261215-upload-extraction-fixes",
+    "scope": "bugfix",
+    "status": "complete",
+    "request": "2d757bbc"
+  }
+]

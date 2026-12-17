@@ -1,0 +1,14 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u3-split-pane-ui",
+  "upstream_ids": ["NFR1", "NFR2", "NFR3", "NFR4", "NFR5", "NFR6", "NFR7"],
+  "coverage": [
+    { "id": "NFR1", "status": "OK", "target": "NFR1.1, NFR1.2, NFR1.3, NFR1.4, NFR1.5" },
+    { "id": "NFR2", "status": "N/A", "target": "no arithmetic in the UI; it renders the API's deterministic figures" },
+    { "id": "NFR3", "status": "OK", "target": "Vitest + Testing Library component/interaction tests with axe-core checks" },
+    { "id": "NFR4", "status": "OK", "target": "axe-core in tests plus the WCAG checklist; keyboard, ARIA, focus, reduced motion" },
+    { "id": "NFR5", "status": "OK", "target": "NFR5.1, NFR5.2, NFR5.3, NFR5.4, NFR5.5, NFR5.6, NFR5.7" },
+    { "id": "NFR6", "status": "OK", "target": "inline envelope messages per panel; tool trace and provenance rendered" },
+    { "id": "NFR7", "status": "OK", "target": "strict TypeScript, Prettier + ESLint" }
+  ]
+}
